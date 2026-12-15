@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Luyện nói phản xạ</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f6f5c"><link rel="apple-touch-icon" href="assets/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+.stage{max-width:720px;margin:0 auto;text-align:center}
+.qbig{font-size:1.45rem;font-weight:700;margin:12px 0}
+.phase{display:inline-block;border-radius:999px;padding:3px 12px;font-size:.85rem;font-weight:600}
+.phase.think{background:var(--blue-2);color:var(--blue)} .phase.talk{background:var(--bad-2);color:var(--bad)} .phase.review{background:var(--good-2);color:var(--good)}
+.sample{text-align:left;background:var(--surface-2);border-radius:12px;padding:12px 14px;margin-top:12px}
+.fw{border-left:4px solid var(--accent);padding:4px 12px;margin:10px 0}
+.fw b{color:var(--accent)}
+.qrow{padding:10px 0;border-bottom:1px solid var(--line)}
+.qrow .ans{margin-top:8px}
+.sl{display:flex;gap:10px;align-items:flex-start;padding:8px;border-radius:10px;cursor:pointer}
+.sl.cur{background:var(--accent-2)}
+.sl:hover{background:var(--surface-2)}
+.heard{font-style:italic;color:var(--ink-2);margin-top:8px;min-height:1.4em}
+</style></head>
+<body>
+<main><div class="wrap">
+  <div class="row" style="margin-bottom:6px"><h1 style="margin:0">🎙️ Luyện nói phản xạ</h1><span class="spacer"></span><span id="rateBox"></span></div>
+  <p class="muted" style="margin-top:0">Nói là kỹ năng của cơ miệng và phản xạ, không phải kiến thức. Trang này giúp bạn <b>nói thành tiếng mỗi ngày</b>, có giới hạn thời gian, có ghi âm để tự nghe lại.</p>
+  <div class="tabs" id="tabs">
+    <button data-t="guide" class="on">📘 Phương pháp</button>
+    <button data-t="drill">⚡ Phản xạ nhanh</button>
+    <button data-t="shadow">🗣️ Shadowing</button>
+    <button data-t="mock">🎤 Phỏng vấn thử</button>
+    <button data-t="bank">📚 Ngân hàng câu hỏi</button>
+  </div>
+  <div id="pv"></div>
+</div></main>
+<script src="assets/common.js"></script>
+<script src="data/speak.js"></script>
+<script src="data/listen.js"></script>
+<script>
+KIT.nav('speak'); rateBox.innerHTML = KIT.rateSelect();
+const C = window.SPEAK, L = window.LISTEN;
+const allQ = []; C.forEach(c => c.qs.forEach((q,i) => allQ.push({...q, cat:c.id, catvi:c.vi, type:c.type})));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let tab = 'guide';
+tabs.onclick = e => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.t; [...tabs.children].forEach(x => x.classList.toggle('on', x===b)); cleanup(); render(); };
+let cleanupFns = [];
+function cleanup(){ cleanupFns.forEach(f => f()); cleanupFns = []; KIT.stop(); }
+function render(){ ({guide, drill, shadow:shadowTab, mock, bank})[tab](); }
+
+/* ---------------- GUIDE ---------------- */
+function guide(){
+  pv.innerHTML = `
+  <div class="grid g2">
+    <div class="card"><h2>Vì sao học nhiều mà vẫn không nói được?</h2>
+      <p>Ở trình độ IELTS 5.0, bạn đã <b>hiểu</b> khá nhiều, nhưng kiến thức đó là <i>thụ động</i>. Khi nói, não phải dịch từ tiếng Việt → tìm từ → ghép ngữ pháp, nên bị chậm và vấp. Cách duy nhất là <b>luyện nói thành tiếng thật nhiều, có áp lực thời gian</b>, để các cụm câu trở thành phản xạ.</p>
+      <div class="callout">Mục tiêu 4 tháng: từ trả lời 30 giây → nói liền 2 phút một chủ đề → duy trì cuộc phỏng vấn 60–120 phút.</div></div>
+    <div class="card"><h2>5 kỹ thuật cốt lõi (làm mỗi ngày)</h2>
+      <div class="fw"><b>1. Shadowing (10'):</b> nghe 1 câu → nhắc lại y hệt tốc độ, nhấn âm, ngữ điệu. Luyện miệng + tai.</div>
+      <div class="fw"><b>2. Phản xạ có hẹn giờ (15'):</b> nghe câu hỏi → 5 giây nghĩ → nói liên tục 30–120 giây. Không dừng, không sửa.</div>
+      <div class="fw"><b>3. Ghi âm & nghe lại (5'):</b> tìm 1–2 lỗi lặp lại nhiều nhất, sửa lỗi đó ở lần sau.</div>
+      <div class="fw"><b>4. Học thuộc câu mẫu (5'):</b> đọc to câu trả lời mẫu 3 lần, rồi nói lại theo cách của bạn.</div>
+      <div class="fw"><b>5. Tự nói (self-talk):</b> khi đi đường, nấu ăn: mô tả bằng tiếng Anh những gì bạn đang làm/nghĩ.</div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h2>Khung trả lời: không bao giờ bí ý</h2>
+    <div class="grid g2">
+      <div><h3>🙂 Câu hỏi đời sống: A-R-E</h3>
+        <div class="fw"><b>A</b>nswer – trả lời thẳng: <i>"Yes, I really enjoy cooking."</i></div>
+        <div class="fw"><b>R</b>eason – lý do: <i>"Because it helps me relax after work."</i></div>
+        <div class="fw"><b>E</b>xample – ví dụ: <i>"For example, last Sunday I made pho for my family."</i></div></div>
+      <div><h3>💼 Câu hỏi kinh nghiệm: STAR</h3>
+        <div class="fw"><b>S</b>ituation – bối cảnh: <i>"Last year, our line had a high defect rate."</i></div>
+        <div class="fw"><b>T</b>ask – nhiệm vụ: <i>"My task was to reduce it within three months."</i></div>
+        <div class="fw"><b>A</b>ction – bạn làm gì (dài nhất): <i>"First I..., then I..., finally..."</i></div>
+        <div class="fw"><b>R</b>esult – kết quả + con số: <i>"As a result, defects dropped by 30%."</i></div></div>
+      <div><h3>👋 Giới thiệu bản thân: Hiện tại – Quá khứ – Tương lai</h3>
+        <div class="fw"><b>Hiện tại:</b> <i>"I'm currently working as..."</i></div>
+        <div class="fw"><b>Quá khứ:</b> <i>"I graduated from... Before that, I worked at..."</i></div>
+        <div class="fw"><b>Tương lai:</b> <i>"Now I'm looking for... That's why I applied for this position."</i></div></div>
+      <div><h3>🧠 Nêu ý kiến: PREP</h3>
+        <div class="fw"><b>P</b>oint: <i>"In my opinion, working from home is a good idea."</i></div>
+        <div class="fw"><b>R</b>eason: <i>"The main reason is that people save time."</i></div>
+        <div class="fw"><b>E</b>xample: <i>"For instance, my commute takes an hour."</i></div>
+        <div class="fw"><b>P</b>oint: <i>"So overall, I think it's beneficial."</i></div></div>
+    </div></div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h2>🆘 Câu cứu nguy khi bí</h2>
+      ${[['That\'s a good question. Let me think for a second.','Câu hỏi hay. Cho tôi nghĩ một giây.'],['Sorry, could you repeat the question, please?','Xin lỗi, anh/chị nhắc lại câu hỏi được không?'],['Do you mean...?','Ý anh/chị là...?'],['How can I put it...','Nói thế nào nhỉ...'],['What I mean is...','Ý tôi là...'],['I\'m not sure of the exact word, but it\'s like...','Tôi không chắc từ chính xác, nhưng nó giống như...'],['Let me give you an example.','Để tôi đưa ví dụ.'],['Anyway, as I was saying...','Dù sao thì, như tôi đang nói...']].map(p => `<div class="ex">${KIT.playBtn('',p[0])}<div><div class="en">${p[0]}</div><div class="vi">${p[1]}</div></div></div>`).join('')}
+      <div class="small muted">Xem thêm 20 cụm ở chủ đề "Cụm từ giữ mạch nói" trong <a href="vocab.html">Từ vựng</a>.</div></div>
+    <div class="card"><h2>📈 Tăng dần thời lượng nói</h2>
+      <table><tr><th>Giai đoạn</th><th>Mỗi câu trả lời</th><th>Phỏng vấn thử cuối tuần</th></tr>
+      <tr><td>Tuần 1–4</td><td>30 giây</td><td>15–20 phút</td></tr>
+      <tr><td>Tuần 5–9</td><td>60 giây</td><td>30–45 phút</td></tr>
+      <tr><td>Tuần 10–14</td><td>90–120 giây</td><td>60–90 phút</td></tr>
+      <tr><td>Tuần 15–17</td><td>2 phút + hỏi đáp tiếp</td><td>2 tiếng liên tục</td></tr></table>
+      <div class="callout warn small" style="margin-top:12px">⚠️ Quy tắc vàng: <b>Trôi chảy trước, chính xác sau.</b> Khi luyện phản xạ, đừng dừng lại sửa lỗi. Nói tiếp! Sửa lỗi khi nghe lại bản ghi.</div>
+      <div class="small muted" style="margin-top:10px">Muốn luyện với người thật? Nhắn trong dự án này: <i>"Mock interview tuần X"</i> hoặc <i>"Nói chuyện với tôi về chủ đề ..."</i> để Claude đóng vai nhà tuyển dụng/bạn trò chuyện và sửa lỗi cho bạn.</div></div>
+  </div>`;
+}
+
+/* ---------------- DRILL ---------------- */
+let dr = {cat: KIT.get('drCat','d-all'), think: KIT.get('drThink',5), talk: KIT.get('drTalk',60), rec: KIT.get('drRec',true), sr: false};
+function catOptions(sel){
+  return `<option value="d-all" ${sel==='d-all'?'selected':''}>Tất cả câu đời sống</option><option value="i-all" ${sel==='i-all'?'selected':''}>Tất cả câu phỏng vấn</option><option value="all" ${sel==='all'?'selected':''}>Trộn tất cả</option>` +
+    C.map(c => `<option value="${c.id}" ${sel===c.id?'selected':''}>${c.vi}</option>`).join('');
+}
+function pool(cat){ return allQ.filter(q => cat==='all' ? true : cat==='d-all' ? q.type==='daily' : cat==='i-all' ? q.type==='interview' : q.cat===cat); }
+function drill(){
+  pv.innerHTML = `<div class="card" style="margin-bottom:14px"><div class="row">
+    <label class="small">Nhóm câu hỏi <select id="dCat">${catOptions(dr.cat)}</select></label>
+    <label class="small">Nghĩ <select id="dThink">${[3,5,10,15].map(s=>`<option ${s==dr.think?'selected':''}>${s}</option>`).join('')}</select> giây</label>
+    <label class="small">Nói <select id="dTalk">${[30,45,60,90,120].map(s=>`<option ${s==dr.talk?'selected':''}>${s}</option>`).join('')}</select> giây</label>
+    <label class="small"><input type="checkbox" id="dRec" ${dr.rec?'checked':''}> Ghi âm</label>
+    ${KIT.SR?`<label class="small" title="Dùng nhận diện giọng nói của Chrome/Edge, cần Internet"><input type="checkbox" id="dSR"> Hiện chữ máy nghe được (cần mạng)</label>`:''}
+  </div></div>
+  <div class="card stage" id="dStage"><div class="big-emoji" style="font-size:56px">⚡</div><h2>Phản xạ nhanh</h2>
+    <p class="muted">Máy đọc câu hỏi → bạn có vài giây suy nghĩ → nói liên tục đến hết giờ. Sau đó nghe lại bản ghi của mình và so với câu trả lời mẫu.</p>
+    <button class="btn pri" style="font-size:1.1rem" onclick="drillNext()">Bắt đầu ▶</button></div>`;
+  dCat.onchange = () => { dr.cat = dCat.value; KIT.set('drCat', dr.cat); };
+  dThink.onchange = () => { dr.think = +dThink.value; KIT.set('drThink', dr.think); };
+  dTalk.onchange = () => { dr.talk = +dTalk.value; KIT.set('drTalk', dr.talk); };
+  dRec.onchange = () => { dr.rec = dRec.checked; KIT.set('drRec', dr.rec); };
+}
+let drRun = 0, drBlobUrl = null, recog = null;
+async function drillNext(){
+  const id = ++drRun; const p = pool(dr.cat); const seen = KIT.get('drSeen', []);
+  let cand = p.filter(q => !seen.includes(q.qa)); if (!cand.length) { cand = p; KIT.set('drSeen', []); }
+  const q = cand[Math.floor(Math.random()*cand.length)]; const s2 = KIT.get('drSeen', []); s2.push(q.qa); KIT.set('drSeen', s2.slice(-60));
+  const useSR = document.getElementById('dSR') && dSR.checked;
+  const st = () => document.getElementById('dStage');
+  st().innerHTML = `<div class="tiny">${KIT.esc(q.catvi)}</div><div class="qbig">${KIT.esc(q.q)}</div>
+    <div class="row" style="justify-content:center">${KIT.playBtn(q.qa,q.q,'Nghe lại câu hỏi')}<span id="ph" class="phase think">Đang đọc câu hỏi...</span></div>
+    <div class="timer" id="tm">&nbsp;</div><div class="wave" style="max-width:320px;margin:0 auto"><i id="lv"></i></div>
+    <div class="heard" id="heard"></div>
+    <div class="row" style="justify-content:center;margin-top:12px" id="ctl"><button class="btn" onclick="drStop()">⏹ Dừng sớm</button><button class="btn" onclick="drillNext()">⏭ Bỏ qua</button></div>
+    <div id="after"></div>`;
+  await KIT.play(q.qa, q.q); if (id!==drRun) return;
+  ph.textContent = 'Suy nghĩ...'; for (let t = dr.think; t > 0; t--) { if (id!==drRun) return; tm.textContent = t; await sleep(1000); }
+  if (id!==drRun) return;
+  ph.className = 'phase talk'; ph.textContent = '🔴 NÓI ĐI!';
+  let recOn = false;
+  if (dr.rec) { try { await KIT.rec.start(v => { const e = document.getElementById('lv'); if (e) e.style.width = (v*100)+'%'; }); recOn = true; } catch(e) { heard.textContent = '⚠️ ' + (e.message || 'Không mở được micro') + ' — vẫn có thể nói không ghi âm.'; } }
+  if (useSR) startSR();
+  drStopFlag = false;
+  for (let t = dr.talk; t > 0; t--) { if (id!==drRun || drStopFlag) break; tm.textContent = t + 's'; await sleep(1000); }
+  if (id!==drRun) { if (recOn) KIT.rec.stop(); stopSR(); return; }
+  stopSR();
+  const blob = recOn ? await KIT.rec.stop() : null;
+  if (drBlobUrl) URL.revokeObjectURL(drBlobUrl); drBlobUrl = blob ? URL.createObjectURL(blob) : null;
+  tm.textContent = '✓'; ph.className = 'phase review'; ph.textContent = 'Nghe lại & so sánh';
+  ctl.innerHTML = `<button class="btn pri" onclick="drillNext()">Câu tiếp ▶</button>`;
+  after.innerHTML = `${drBlobUrl?`<div style="margin-top:10px"><div class="small muted">Bản ghi của bạn</div><audio controls src="${drBlobUrl}" style="width:100%;max-width:420px"></audio></div>`:''}
+    <div class="sample"><div class="row"><b>Câu trả lời mẫu</b>${KIT.playBtn(q.aa,q.a,'Nghe câu mẫu')}</div><div style="margin-top:6px">${KIT.esc(q.a)}</div>
+    <div class="small" style="margin-top:8px;color:var(--accent)">💡 ${KIT.esc(q.tip)}</div></div>
+    <div class="small muted" style="margin-top:10px">Tự chấm: Bạn có nói liên tục đến hết giờ không? Có dùng từ nối (because, for example, so...) không? Lỗi nào lặp lại?</div>`;
+}
+let drStopFlag = false; function drStop(){ drStopFlag = true; }
+function startSR(){ try { recog = new KIT.SR(); recog.lang = 'en-US'; recog.continuous = true; recog.interimResults = true; let fin = '';
+  recog.onresult = e => { let it = ''; for (let i = e.resultIndex; i < e.results.length; i++) { if (e.results[i].isFinal) fin += e.results[i][0].transcript + ' '; else it += e.results[i][0].transcript; } const h = document.getElementById('heard'); if (h) h.textContent = '🖥️ Máy nghe được: ' + fin + it; };
+  recog.onerror = () => {}; recog.start(); } catch(e) {} }
+function stopSR(){ try { recog && recog.stop(); } catch(e) {} recog = null; }
+cleanupFns.push(() => { drRun++; });
+
+/* ---------------- SHADOW ---------------- */
+let sh = {d: KIT.get('shD', 0), i: 0, url: null};
+function shadowTab(){
+  cleanupFns.push(() => { drRun++; });
+  const d = L[sh.d];
+  pv.innerHTML = `<div class="card" style="margin-bottom:14px"><div class="row"><label class="small">Bài <select id="shSel">${L.map((x,i)=>`<option value="${i}" ${i==sh.d?'selected':''}>${x.vi}</option>`).join('')}</select></label>
+    <span class="spacer"></span><span class="small muted">Nghe mẫu → ghi âm bạn nhắc lại → so sánh</span></div></div>
+  <div class="grid g2">
+    <div class="card stage" id="shStage"></div>
+    <div class="card" style="max-height:520px;overflow:auto">${d.lines.map((l,i)=>`<div class="sl ${i===sh.i?'cur':''}" onclick="sh.i=${i};shadowTab()"><span class="tiny" style="min-width:22px">${i+1}</span><div>${KIT.esc(l.en)}</div></div>`).join('')}</div>
+  </div>`;
+  shSel.onchange = () => { sh.d = +shSel.value; sh.i = 0; KIT.set('shD', sh.d); shadowTab(); };
+  shStageRender();
+}
+function shStageRender(msg){
+  const d = L[sh.d], l = d.lines[sh.i];
+  shStage.innerHTML = `<div class="tiny">Câu ${sh.i+1}/${d.lines.length} · ${KIT.esc(d.spk[l.s].name)}</div>
+    <div class="qbig" style="font-size:1.25rem">${KIT.esc(l.en)}</div><div class="muted small">${KIT.esc(l.vi)}</div>
+    <div class="wave" style="max-width:320px;margin:14px auto"><i id="lv"></i></div>
+    <div class="row" style="justify-content:center">
+      <button class="btn" onclick="KIT.play('${d.audio[sh.i]}', ${JSON.stringify(l.en).replace(/"/g,'&quot;')})">🔊 Nghe mẫu</button>
+      <button class="btn rec" id="shRec" onclick="shRecord()">⏺ Nghe & nhắc lại</button>
+    </div>
+    <div style="margin-top:12px">${sh.url?`<div class="row" style="justify-content:center"><audio controls src="${sh.url}"></audio><button class="btn sm" onclick="shCompare()">↔ So sánh</button></div>`:''}</div>
+    <div class="small" style="margin-top:8px;min-height:1.3em">${msg||''}</div>
+    <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" onclick="shGo(-1)">← Câu trước</button><button class="btn pri" onclick="shGo(1)">Câu sau →</button></div>
+    <div class="tiny" style="margin-top:12px">Mẹo: bắt chước cả <b>giai điệu</b> (lên/xuống giọng) và chỗ <b>nối âm</b>, không chỉ phát âm từng từ.</div>`;
+}
+async function shRecord(){
+  const d = L[sh.d], l = d.lines[sh.i];
+  const t0 = performance.now(); await KIT.play(d.audio[sh.i], l.en); const dur = performance.now() - t0;
+  try { await KIT.rec.start(v => { const e = document.getElementById('lv'); if (e) e.style.width = (v*100)+'%'; }); } catch(e) { shStageRender('⚠️ ' + (e.message||'Không mở được micro')); return; }
+  const b = document.getElementById('shRec'); if (b) { b.textContent = '🔴 Đang ghi... nhắc lại ngay!'; b.disabled = true; }
+  await sleep(dur * 1.4 + 1200);
+  const blob = await KIT.rec.stop(); if (sh.url) URL.revokeObjectURL(sh.url); sh.url = URL.createObjectURL(blob);
+  shStageRender('✔ Đã ghi. Nghe lại và so sánh với mẫu.');
+}
+async function shCompare(){ const d = L[sh.d], l = d.lines[sh.i]; await KIT.play(d.audio[sh.i], l.en); await sleep(400); const a = new Audio(sh.url); a.play(); }
+function shGo(n){ const d = L[sh.d]; sh.i = (sh.i + n + d.lines.length) % d.lines.length; if (sh.url) { URL.revokeObjectURL(sh.url); sh.url = null; } shadowTab(); const l = d.lines[sh.i]; KIT.play(d.audio[sh.i], l.en); }
+
+/* ---------------- MOCK INTERVIEW ---------------- */
+let mk = {n: 10, qs: [], i: 0, t0: 0, timer: null, url: null, times: []};
+function mock(){
+  pv.innerHTML = `<div class="card stage" id="mkStage">
+    <div class="big-emoji" style="font-size:56px">🎤</div><h2>Phỏng vấn thử</h2>
+    <p class="muted">Máy đóng vai nhà tuyển dụng, hỏi lần lượt các câu ngẫu nhiên. Toàn bộ buổi được ghi âm liên tục. Trả lời xong bấm "Câu tiếp". Cuối buổi bạn tải file ghi âm và xem câu trả lời mẫu.</p>
+    <div class="row" style="justify-content:center"><label>Số câu <select id="mkN">${[5,8,10,15,20,30].map(n=>`<option ${n==mk.n?'selected':''}>${n}</option>`).join('')}</select></label>
+      <label><input type="checkbox" id="mkDaily" checked> Mở đầu bằng 2 câu làm quen</label></div>
+    <div style="margin-top:14px"><button class="btn pri" style="font-size:1.1rem" onclick="mkStart()">Bắt đầu phỏng vấn ▶</button></div>
+    <div class="tiny" style="margin-top:12px">Mẹo: đứng dậy, mặc như đi phỏng vấn thật, nhìn vào camera/gương. Không dừng lại kể cả khi nói sai.</div></div>`;
+  cleanupFns.push(() => { if (mk.timer) clearInterval(mk.timer); if (KIT.rec.mr) KIT.rec.stop(); });
+}
+async function mkStart(){
+  mk.n = +mkN.value;
+  const intro = allQ.filter(q => q.cat==='i-intro'), rest = allQ.filter(q => q.type==='interview' && q.cat!=='i-intro');
+  const warm = mkDaily.checked ? KIT.shuffle(allQ.filter(q => q.type==='daily')).slice(0,2) : [];
+  const first = intro[0]; // Tell me about yourself
+  mk.qs = [...warm, first, ...KIT.shuffle([...intro.slice(1), ...rest])].slice(0, mk.n);
+  // closing question always last
+  const closing = allQ.find(q => /any questions for us/i.test(q.q)); if (closing && !mk.qs.includes(closing)) mk.qs[mk.qs.length-1] = closing;
+  mk.i = 0; mk.times = [];
+  try { await KIT.rec.start(v => { const e = document.getElementById('lv'); if (e) e.style.width = (v*100)+'%'; }); mk.recOn = true; } catch(e) { mk.recOn = false; alertBox('⚠️ Không mở được micro, buổi phỏng vấn sẽ không được ghi âm.'); }
+  mk.t0 = Date.now(); mk.timer = setInterval(() => { const e = document.getElementById('mkClock'); if (e) { const s = Math.floor((Date.now()-mk.t0)/1000); e.textContent = String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); } }, 500);
+  mkAsk();
+}
+function alertBox(m){ const s = document.getElementById('mkStage'); if (s) s.insertAdjacentHTML('afterbegin', `<div class="callout warn small">${m}</div>`); }
+async function mkAsk(){
+  const q = mk.qs[mk.i]; mk.qStart = Date.now();
+  mkStage.innerHTML = `<div class="row"><span class="tiny">Câu ${mk.i+1}/${mk.qs.length}</span><span class="spacer"></span><span class="phase talk">${mk.recOn?'🔴 Đang ghi âm':'Không ghi âm'}</span><b id="mkClock" class="small" style="font-variant-numeric:tabular-nums">00:00</b></div>
+    <div class="qbig">${KIT.esc(q.q)}</div><div class="row" style="justify-content:center">${KIT.playBtn(q.qa,q.q,'Nghe lại câu hỏi')}<span class="small muted">Có thể nói "Could you repeat the question, please?" rồi bấm nghe lại.</span></div>
+    <div class="wave" style="max-width:320px;margin:16px auto"><i id="lv"></i></div>
+    <div class="row" style="justify-content:center"><button class="btn pri" onclick="mkNext()">${mk.i<mk.qs.length-1?'Câu tiếp ▶':'Kết thúc ⏹'}</button><button class="btn" onclick="mkEnd()">Dừng buổi phỏng vấn</button></div>`;
+  await KIT.play(q.qa, q.q);
+}
+function mkNext(){ mk.times.push(Math.round((Date.now()-mk.qStart)/1000)); KIT.stop(); mk.i++; if (mk.i < mk.qs.length) mkAsk(); else mkEnd(); }
+async function mkEnd(){
+  if (mk.times.length < mk.i + (mk.i<mk.qs.length?1:0)) mk.times.push(Math.round((Date.now()-mk.qStart)/1000));
+  clearInterval(mk.timer); KIT.stop();
+  const blob = mk.recOn ? await KIT.rec.stop() : null; if (mk.url) URL.revokeObjectURL(mk.url); mk.url = blob ? URL.createObjectURL(blob) : null;
+  const total = Math.round((Date.now()-mk.t0)/1000); const asked = mk.qs.slice(0, mk.times.length);
+  const hist = KIT.get('mockHist', []); hist.push({d: new Date().toISOString().slice(0,10), n: asked.length, s: total}); KIT.set('mockHist', hist.slice(-50));
+  mkStage.innerHTML = `<h2>✔ Hoàn thành buổi phỏng vấn</h2><p>${asked.length} câu · tổng ${Math.floor(total/60)} phút ${total%60} giây</p>
+    ${mk.url?`<audio controls src="${mk.url}" style="width:100%;max-width:520px"></audio><div style="margin:8px 0"><a class="btn" href="${mk.url}" download="phong-van-thu-${new Date().toISOString().slice(0,10)}.webm">⬇️ Tải bản ghi âm</a></div>`:''}
+    <div style="text-align:left;margin-top:14px">${asked.map((q,i)=>`<div class="qrow"><div class="row"><b>${i+1}. ${KIT.esc(q.q)}</b><span class="spacer"></span><span class="chip ${mk.times[i]<20?'l3':mk.times[i]<45?'l2':'l1'}">${mk.times[i]}s</span></div>
+      <details><summary class="small" style="cursor:pointer;color:var(--accent)">Câu trả lời mẫu</summary><div class="sample"><div class="row">${KIT.playBtn(q.aa,q.a)}<span class="small">${KIT.esc(q.tip)}</span></div><div style="margin-top:6px">${KIT.esc(q.a)}</div></div></details></div>`).join('')}</div>
+    <div class="small muted" style="margin-top:12px">Chip màu cam = trả lời dưới 20 giây (quá ngắn). Mục tiêu: 45–120 giây cho mỗi câu phỏng vấn. Gửi file ghi âm hoặc chép lại câu trả lời cho Claude trong dự án để được sửa lỗi chi tiết.</div>
+    <button class="btn pri" style="margin-top:12px" onclick="mock()">Làm buổi mới</button>`;
+}
+
+/* ---------------- BANK ---------------- */
+function bank(){
+  pv.innerHTML = `<div class="card" style="margin-bottom:14px"><div class="row"><label class="small">Nhóm <select id="bCat">${catOptions(KIT.get('bCat','all'))}</select></label><span class="spacer"></span><button class="btn sm" onclick="document.querySelectorAll('#bl details').forEach(d=>d.open=true)">Mở tất cả câu mẫu</button></div></div><div class="card" id="bl"></div>`;
+  const draw = () => { KIT.set('bCat', bCat.value); bl.innerHTML = pool(bCat.value).map((q,i) => `<div class="qrow"><div class="row" style="flex-wrap:nowrap">${KIT.playBtn(q.qa,q.q)}<b>${KIT.esc(q.q)}</b><span class="spacer"></span><span class="chip">${KIT.esc(q.catvi)}</span></div>
+    <details class="ans"><summary class="small" style="cursor:pointer;color:var(--accent)">Câu trả lời mẫu & cách trả lời</summary><div class="sample"><div class="row">${KIT.playBtn(q.aa,q.a)}<span class="small" style="color:var(--accent)">💡 ${KIT.esc(q.tip)}</span></div><div style="margin-top:6px">${KIT.esc(q.a)}</div></div></details></div>`).join(''); };
+  bCat.onchange = draw; draw();
+}
+render();
+</script>
+</body></html>

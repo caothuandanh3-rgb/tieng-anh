@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ngữ pháp giao tiếp</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f6f5c"><link rel="apple-touch-icon" href="assets/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+.form td:nth-child(2){font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;color:var(--accent)}
+.mis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.mis .w{background:var(--bad-2);border-radius:10px;padding:8px 10px}
+.mis .r{background:var(--good-2);border-radius:10px;padding:8px 10px}
+@media (max-width:600px){.mis{grid-template-columns:1fr}}
+.qz{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px dashed var(--line)}
+.qz input{flex:1;min-width:160px}
+.qz .ans{color:var(--good);font-weight:600}
+</style></head>
+<body>
+<main><div class="wrap">
+  <div class="row" style="margin-bottom:14px"><h1 style="margin:0">📐 Ngữ pháp cho giao tiếp</h1><span class="spacer"></span><span id="rateBox"></span></div>
+  <p class="muted" style="margin-top:0">21 điểm ngữ pháp dùng nhiều nhất khi nói chuyện và phỏng vấn. Mỗi bài: khi nào dùng → công thức → ví dụ có audio → lỗi người Việt hay mắc → bài tập nhanh → nhiệm vụ nói.</p>
+  <div class="side">
+    <aside class="card" style="padding:10px"><div class="list" id="gl"></div></aside>
+    <section id="gv"></section>
+  </div>
+</div></main>
+<script src="assets/common.js"></script>
+<script src="data/grammar.js"></script>
+<script>
+KIT.nav('grammar'); rateBox.innerHTML = KIT.rateSelect();
+const G = window.GRAMMAR; let gi = Math.min(KIT.get('gIdx',0), G.length-1);
+function done(){ return KIT.get('gDone', {}); }
+function list(){
+  const d = done();
+  gl.innerHTML = G.map((g,i) => `<button class="${i===gi?'on':''}" onclick="pick(${i})"><span class="em">${d[g.id]?'✅':(i+1)}</span>${g.title}</button>`).join('');
+}
+function pick(i){ gi = i; KIT.set('gIdx', i); list(); show(); window.scrollTo({top:0,behavior:'smooth'}); }
+function show(){
+  const g = G[gi], d = done();
+  gv.innerHTML = `
+  <div class="card" style="margin-bottom:14px">
+    <div class="tiny">BÀI ${gi+1}/${G.length}</div>
+    <h2 style="margin:2px 0">${g.title}</h2><div class="muted">${g.en}</div>
+    <div class="callout" style="margin-top:12px">🎯 <b>Khi nào dùng?</b> ${g.why}</div>
+  </div>
+  <div class="card" style="margin-bottom:14px"><h3>Công thức</h3><div class="tablewrap"><table class="form">
+    ${g.form.map(f => `<tr><td><b>${KIT.esc(f[0])}</b></td><td>${KIT.esc(f[1])}</td><td>${f[2]?`<div class="row" style="flex-wrap:nowrap">${KIT.playBtn('',f[2])}<i>${KIT.esc(f[2])}</i></div>`:''}</td></tr>`).join('')}
+  </table></div></div>
+  <div class="card" style="margin-bottom:14px"><div class="row"><h3 style="margin:0">Ví dụ (nghe & đọc to theo)</h3><span class="spacer"></span><button class="btn sm" onclick="playAll()">▶ Nghe tất cả</button></div>
+    ${g.ex.map((e,i) => `<div class="ex">${KIT.playBtn(e.a,e.en)}<div><div class="en">${KIT.esc(e.en)}${e.note?`<span class="note">${KIT.esc(e.note)}</span>`:''}</div><div class="vi">${KIT.esc(e.vi)}</div></div></div>`).join('')}
+  </div>
+  <div class="card" style="margin-bottom:14px"><h3>⚠️ Lỗi hay gặp</h3>
+    ${g.mistakes.map(m => `<div class="mis"><div class="w">✗ ${KIT.esc(m.w)}</div><div class="r">✓ ${KIT.esc(m.r)}</div></div>${m.n?`<div class="small muted" style="margin:-2px 0 10px">${KIT.esc(m.n)}</div>`:''}`).join('')}
+  </div>
+  <div class="card" style="margin-bottom:14px"><div class="row"><h3 style="margin:0">✍️ Bài tập nhanh</h3><span class="spacer"></span><button class="btn sm" onclick="checkAll()">Kiểm tra</button><button class="btn sm" onclick="showAns()">Xem đáp án</button></div>
+    ${g.quiz.map((q,i) => `<div class="qz"><span style="min-width:24px">${i+1}.</span><span style="flex:2;min-width:220px">${KIT.esc(q.q)}</span><input type="text" id="qa${i}" placeholder="Đáp án..."><span class="ans hide" id="qs${i}">${KIT.esc(q.a)}</span></div>`).join('')}
+  </div>
+  <div class="card" style="margin-bottom:14px"><h3>🎙️ Nhiệm vụ nói (bắt buộc!)</h3>
+    <ul>${g.speak.map(s => `<li>${KIT.esc(s)}</li>`).join('')}</ul>
+    <div class="small muted">Bật ghi âm (trang <a href="speaking.html">Nói</a> hoặc điện thoại), nói liên tục, nghe lại và tự sửa lỗi theo phần "Lỗi hay gặp". Ngữ pháp chỉ thật sự là của bạn khi bạn <b>nói</b> được nó.</div>
+  </div>
+  <div class="row"><button class="btn" onclick="pick(${(gi-1+G.length)%G.length})">← Bài trước</button><span class="spacer"></span>
+    <button class="btn ${d[g.id]?'on':'pri'}" onclick="toggleDone()">${d[g.id]?'✅ Đã học xong':'Đánh dấu đã học'}</button>
+    <button class="btn" onclick="pick(${(gi+1)%G.length})">Bài sau →</button></div>`;
+}
+async function playAll(){ const g = G[gi]; const btns = gv.querySelectorAll('.ex button.play'); for (let i=0;i<g.ex.length;i++){ await KIT.play(g.ex[i].a, g.ex[i].en, btns[i]); await new Promise(r=>setTimeout(r,700)); if (!document.body.contains(btns[i])) return; } }
+function norm(s){ return s.toLowerCase().replace(/[’']/g,"'").replace(/[^a-z' /]/g,'').replace(/\s+/g,' ').trim(); }
+function checkAll(){ G[gi].quiz.forEach((q,i) => { const v = norm(document.getElementById('qa'+i).value); const ok = q.a.split('/').some(a => norm(a.replace(/\(.*?\)/g,'')) === v) || (v && norm(q.a).includes(v) && v.length>2); const el = document.getElementById('qa'+i); el.style.borderColor = v ? (ok?'var(--good)':'var(--bad)') : ''; }); }
+function showAns(){ G[gi].quiz.forEach((q,i) => document.getElementById('qs'+i).classList.remove('hide')); }
+function toggleDone(){ const d = done(); d[G[gi].id] = !d[G[gi].id]; KIT.set('gDone', d); list(); show(); }
+list(); show();
+</script>
+</body></html>

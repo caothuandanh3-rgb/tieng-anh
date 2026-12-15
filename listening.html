@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Luyện nghe theo chủ đề</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f6f5c"><link rel="apple-touch-icon" href="assets/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+.ln{display:flex;gap:10px;padding:8px 10px;border-radius:10px;cursor:pointer;align-items:flex-start}
+.ln:hover{background:var(--surface-2)}
+.ln.cur{background:var(--accent-2)}
+.ln .who{flex:none;width:92px;font-weight:700;font-size:.85rem;padding-top:2px}
+.ln .vi{color:var(--ink-2);font-size:.9rem}
+.blur .ln .en{filter:blur(6px);transition:filter .2s}
+.blur .ln.cur .en,.blur .ln:hover .en{filter:none}
+.novi .ln .vi{display:none}
+.hideall .ln .en,.hideall .ln .vi{visibility:hidden}
+.hideall .ln{cursor:default}
+.c0{color:#1f6f5c}.c1{color:#b5541c}.c2{color:#2a5bd7}
+@media (prefers-color-scheme:dark){.c0{color:#5cc2a4}.c1{color:#f0a36b}.c2{color:#8fb0ff}}
+.bar{position:sticky;top:57px;z-index:5;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;margin-bottom:12px;box-shadow:var(--shadow)}
+.shadow-cue{font-weight:700;color:var(--bad)}
+.qopt{display:block;margin:4px 0;padding:6px 10px;border-radius:8px;border:1px solid var(--line);cursor:pointer}
+.qopt input{margin-right:8px}
+.qopt.ok{background:var(--good-2);border-color:var(--good)}.qopt.no{background:var(--bad-2);border-color:var(--bad)}
+@media (max-width:600px){.ln .who{width:64px}}
+@media (max-width:820px){.bar{top:0}}
+</style></head>
+<body>
+<main><div class="wrap">
+  <div class="row" style="margin-bottom:6px"><h1 style="margin:0">🎧 Luyện nghe theo chủ đề</h1></div>
+  <p class="muted" style="margin-top:0" id="intro"></p>
+  <div class="side">
+    <aside class="card" style="padding:10px">
+      <div class="row" style="padding:4px 6px 8px"><select id="flt" style="width:100%">
+        <option value="v2">⭐ Bài dài theo chủ đề (5' · 12' · 25')</option><option value="all">Tất cả bài</option><option value="daily">Đời sống</option><option value="work">Công việc</option><option value="interview">Phỏng vấn</option><option value="fluency">Bài nói</option>
+        <option value="1">Cấp 1 – Dễ</option><option value="2">Cấp 2 – Trung bình</option><option value="3">Cấp 3 – Khó</option></select></div>
+      <div class="list" id="ll"></div>
+    </aside>
+    <section id="lv"></section>
+  </div>
+</div></main>
+<script src="assets/common.js"></script>
+<script src="data/listen.js"></script>
+<script src="data/listen2.js"></script>
+<script>
+KIT.nav('listen');
+const L2 = window.LISTEN2 || [], L = window.LISTEN.concat(L2); const lvName = {1:'Cấp 1',2:'Cấp 2',3:'Cấp 3'}, lv2Name = {1:'Cơ bản',2:'Trung bình',3:'Nâng cao'};
+const lvl = x => x.v2 ? `${lv2Name[x.level]} · ${Math.round(x.dur)}'` : lvName[x.level];
+{ const tops = [...new Map(L2.map(x => [x.topic, x.ticon+' '+x.tvi])).entries()];
+  flt.querySelector('option[value=all]').insertAdjacentHTML('beforebegin', tops.map(([k,v]) => `<option value="t:${k}">&nbsp;&nbsp;${v} (3 bài)</option>`).join(''));
+  flt.value = KIT.get('lFlt', L2.length ? 'v2' : 'all'); if (!flt.value) flt.value = 'all';
+  intro.textContent = `${L2.length} bài dài theo chủ đề (Cơ bản 5', Trung bình 10–15', Nâng cao 20–30') và ${window.LISTEN.length} hội thoại ngắn. Mỗi bài có script, câu hỏi và cụm từ hay. Bấm vào câu bất kỳ để nghe lại câu đó.`; }
+let li = Math.min(KIT.get('lIdx',0), L.length-1), playing = false, cur = -1, runId = 0;
+let disp = KIT.get('lDisp','show'), shadow = false, loop = false;
+function done(){ return KIT.get('lDone',{}); }
+function list(){
+  const f = flt.value, d = done();
+  ll.innerHTML = L.map((x,i) => ({x,i})).filter(o => f==='all' || o.x.group===f || (!o.x.v2 && String(o.x.level)===f) || (f==='v2' && o.x.v2) || f==='t:'+o.x.topic).map(({x,i}) =>
+    `<button class="${i===li?'on':''}" onclick="pick(${i})"><span class="em">${d[x.id]?'✅':'🎧'}</span><span>${x.vi}<br><span class="chip l${x.level}">${lvl(x)}</span></span></button>`).join('');
+}
+flt.onchange = () => { KIT.set('lFlt', flt.value); list(); };
+function pick(i){ stopAll(); li = i; KIT.set('lIdx', i); cur = -1; list(); show(); window.scrollTo({top:0,behavior:'smooth'}); }
+function spkIndex(d, s){ return Object.keys(d.spk).indexOf(s); }
+function show(){
+  const d = L[li], dd = done();
+  lv.innerHTML = `
+  <div class="card" style="margin-bottom:12px">
+    <div class="row"><span class="chip l${d.level}">${lvl(d)}</span><span class="tiny">${d.lines.length} câu${d.v2?` · ${d.lines.reduce((a,l)=>a+l.en.split(" ").length,0)} từ`:""}</span></div>
+    <h2 style="margin:6px 0 2px">${d.vi}</h2><div class="muted">${d.en}</div>
+    ${d.sum?`<div class="callout small" style="margin-top:10px"><b>Tóm tắt:</b> ${KIT.esc(d.sum)}</div>`:""}
+    ${d.v2 && d.level>1?`<div class="tiny" style="margin-top:6px">Bài này không có dịch từng câu (để luyện nghe thật). Từ mới nằm trong phần "Cụm từ hay" và bộ từ vựng chủ đề.</div>`:""}
+    <details style="margin-top:10px"><summary class="small" style="cursor:pointer;color:var(--accent)">📋 Cách học một bài nghe (15–20 phút)</summary>
+      <ol class="small" style="margin:8px 0 0">
+        <li><b>Nghe chay</b> 2 lần (chế độ "Ẩn hết"), trả lời câu hỏi bên dưới.</li>
+        <li>Nghe lại với <b>script</b>, đánh dấu chỗ không nghe ra.</li>
+        <li>Bật <b>song ngữ</b> để hiểu 100%, học phần "Cụm từ hay".</li>
+        <li>Bật <b>Shadowing</b>: máy đọc 1 câu → dừng → bạn nhắc lại y hệt (tốc độ, nhấn âm, ngữ điệu).</li>
+        <li>Cuối cùng nghe chay lại 1 lần. Tải file MP3 để nghe thêm lúc đi đường.</li>
+      </ol></details>
+  </div>
+  <div class="bar">
+    <div class="row">
+      <button class="btn pri" id="pbtn" onclick="togglePlay()">▶ Phát cả bài</button>
+      <button class="btn ${shadow?'on':''}" id="shBtn" onclick="shadow=!shadow;this.classList.toggle('on',shadow)" title="Sau mỗi câu sẽ dừng để bạn nhắc lại">🗣️ Shadowing</button>
+      <button class="btn ${loop?'on':''}" onclick="loop=!loop;this.classList.toggle('on',loop)" title="Mỗi câu phát 3 lần">🔁 Lặp câu ×3</button>
+      ${KIT.rateSelect()}
+      <span class="spacer"></span>
+      <select onchange="setDisp(this.value)" title="Cách hiển thị script">
+        <option value="show" ${disp==='show'?'selected':''}>Script tiếng Anh</option>
+        <option value="bi" ${disp==='bi'?'selected':''}>Song ngữ Anh–Việt</option>
+        <option value="blur" ${disp==='blur'?'selected':''}>Làm mờ (rê chuột để xem)</option>
+        <option value="hide" ${disp==='hide'?'selected':''}>Ẩn hết (nghe chay)</option>
+      </select>
+    </div>
+    <div class="small" id="cue" style="min-height:1.4em;margin-top:6px"></div>
+  </div>
+  <div class="card" id="script" style="margin-bottom:12px">${d.lines.map((l,i) => {
+    const s = d.spk[l.s], c = spkIndex(d,l.s);
+    return `<div class="ln" data-i="${i}" onclick="clickLine(${i})"><div class="who c${c}">${KIT.esc(s.name)}</div><div><div class="en">${KIT.esc(l.en)}</div><div class="vi">${KIT.esc(l.vi)}</div></div></div>`; }).join('')}
+  </div>
+  <div class="grid g2" style="margin-bottom:12px">
+    <div class="card"><h3>❓ Câu hỏi nghe hiểu</h3>${d.q.map((q,qi) => `<div style="margin-bottom:12px"><div><b>${qi+1}. ${KIT.esc(q.q)}</b></div>${q.opts.map((o,oi) => `<label class="qopt" id="q${qi}_${oi}"><input type="radio" name="q${qi}" value="${oi}">${KIT.esc(o)}</label>`).join('')}</div>`).join('')}
+      <button class="btn pri sm" onclick="checkQ()">Kiểm tra</button> <span id="qres" class="small"></span></div>
+    <div class="card"><h3>✨ Cụm từ hay</h3>${d.notes.map(n => `<div class="ex">${KIT.playBtn('',n[0])}<div><div class="en">${KIT.esc(n[0])}</div><div class="vi">${KIT.esc(n[1])}</div></div></div>`).join('')}</div>
+  </div>
+  <div class="row"><a class="btn" href="${d.full}" download>⬇️ Tải MP3 cả bài</a><span class="spacer"></span>
+    <button class="btn ${dd[d.id]?'on':'pri'}" onclick="toggleDone()">${dd[d.id]?'✅ Đã hoàn thành':'Đánh dấu hoàn thành'}</button>
+    <button class="btn" onclick="pick((li+1)%L.length)">Bài sau →</button></div>`;
+  applyDisp();
+}
+function setDisp(v){ disp = v; KIT.set('lDisp', v); applyDisp(); }
+function applyDisp(){ const s = document.getElementById('script'); if (!s) return; s.classList.toggle('novi', disp!=='bi'); s.classList.toggle('blur', disp==='blur'); s.classList.toggle('hideall', disp==='hide'); }
+function mark(i){ document.querySelectorAll('.ln').forEach(e => e.classList.toggle('cur', +e.dataset.i===i)); const el = document.querySelector(`.ln[data-i="${i}"]`); if (el && disp!=='hide') el.scrollIntoView({block:'nearest',behavior:'smooth'}); }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function playLine(i, id){
+  const d = L[li], l = d.lines[i]; cur = i; mark(i);
+  const reps = loop ? 3 : 1;
+  for (let r = 0; r < reps; r++) {
+    if (id !== runId) return;
+    const t0 = performance.now();
+    if (d.seg) await KIT.playSeg(d.full, d.seg[i][0], d.seg[i][1] + 0.05, l.en); else await KIT.play(d.audio[i], l.en);
+    const dur = performance.now() - t0;
+    if (id !== runId) return;
+    if (shadow) { cue.innerHTML = '<span class="shadow-cue">🗣️ Đến lượt bạn — nhắc lại câu vừa nghe!</span>'; await sleep(dur * 1.25 + 900); cue.innerHTML = ''; }
+    else await sleep(r < reps-1 ? 500 : 350);
+  }
+}
+async function playFrom(start){
+  const id = ++runId, d = L[li]; playing = true; pbtn.textContent = '⏸ Dừng';
+  if (d.seg && !shadow && !loop) { // continuous playback of the long file; keeps playing with the screen off
+    let last = -1;
+    await KIT.playSeg(d.full, d.seg[start][0], Infinity, '', ct => { let k = last < 0 ? start : last; while (k+1 < d.seg.length && ct >= d.seg[k+1][0]) k++; if (k !== last) { last = k; cur = k; mark(k); } });
+    if (id !== runId) return;
+  } else
+  for (let i = start; i < d.lines.length; i++) { if (id !== runId) return; await playLine(i, id); }
+  if (id === runId) { playing = false; pbtn.textContent = '▶ Phát cả bài'; cue.textContent = '✔ Hết bài. Hãy trả lời câu hỏi bên dưới.'; }
+}
+function stopAll(){ runId++; playing = false; KIT.stop(); const b = document.getElementById('pbtn'); if (b) b.textContent = '▶ Phát cả bài'; const c = document.getElementById('cue'); if (c) c.innerHTML=''; }
+function togglePlay(){ if (playing) stopAll(); else playFrom(cur >= 0 && cur < L[li].lines.length-1 ? cur : 0); }
+function clickLine(i){ if (disp==='hide') return; stopAll(); const id = ++runId; playLine(i, id); }
+function checkQ(){
+  const d = L[li]; let ok = 0;
+  d.q.forEach((q,qi) => { const s = document.querySelector(`input[name=q${qi}]:checked`); q.opts.forEach((o,oi) => { const el = document.getElementById(`q${qi}_${oi}`); el.classList.remove('ok','no'); if (oi===q.a) el.classList.add('ok'); else if (s && +s.value===oi) el.classList.add('no'); }); if (s && +s.value===q.a) ok++; });
+  qres.textContent = `Đúng ${ok}/${d.q.length}`;
+}
+function toggleDone(){ const d = done(); d[L[li].id] = !d[L[li].id]; KIT.set('lDone', d); list(); show(); }
+document.addEventListener('keydown', e => { if (e.code==='Space' && !['INPUT','SELECT','BUTTON'].includes(e.target.tagName)) { e.preventDefault(); togglePlay(); } });
+list(); show();
+</script>
+</body></html>

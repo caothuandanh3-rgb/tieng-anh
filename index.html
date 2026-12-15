@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nghe-Nói 4 tháng</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f6f5c"><link rel="apple-touch-icon" href="assets/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+.hero{padding:10px 0 18px}
+.hero h1{font-size:2rem;margin-bottom:6px}
+.mod{text-decoration:none;color:inherit;display:block}
+.mod:hover{border-color:var(--accent)}
+.mod .ic{font-size:2rem}
+.stat{font-size:1.6rem;font-weight:700}
+.today li{margin:4px 0}
+</style></head>
+<body>
+<main><div class="wrap">
+  <div class="hero"><h1>Luyện nghe – nói tiếng Anh trong 4 tháng</h1>
+    <div class="muted">Mục tiêu: từ IELTS ~5.0 → nghe hiểu và nói trôi chảy hàng giờ trong phỏng vấn xin việc và giao tiếp hằng ngày. Hạn: 1/4/2027.</div></div>
+  <div class="grid g2" style="margin-bottom:14px">
+    <div class="card"><div class="row"><h2 style="margin:0" id="wkTitle"></h2><span class="spacer"></span><a class="small" href="roadmap.html">Xem cả lộ trình →</a></div>
+      <div class="muted small" id="wkFocus" style="margin:4px 0 8px"></div><ul class="today" id="today"></ul>
+      <div class="progress" style="margin-top:8px"><i id="timeBar"></i></div><div class="tiny" id="timeTxt" style="margin-top:4px"></div></div>
+    <div class="card"><h2>⏱️ 60 phút hôm nay</h2><table id="daily"></table></div>
+  </div>
+  <div class="grid g4" style="margin-bottom:14px">
+    <div class="card"><div class="tiny">PHÁT ÂM IPA XONG</div><div class="stat" id="s0"></div></div>
+    <div class="card"><div class="tiny">TỪ ĐÃ THUỘC</div><div class="stat" id="s1"></div></div>
+    <div class="card"><div class="tiny">BÀI NGỮ PHÁP XONG</div><div class="stat" id="s2"></div></div>
+    <div class="card"><div class="tiny">BÀI NGHE XONG</div><div class="stat" id="s3"></div></div>
+    <div class="card"><div class="tiny">BUỔI PHỎNG VẤN THỬ</div><div class="stat" id="s4"></div></div>
+  </div>
+  <div class="grid g3">
+    <a class="card mod" href="pronunciation.html" style="border-color:var(--accent)"><div class="ic">🗣️</div><h3>Phát âm chuẩn IPA <span class="chip l1" style="vertical-align:middle">MỚI</span></h3><div class="small muted">18 bài từ mất gốc ("tiếng Anh bồi") → nâng cao. Bảng 44 âm IPA, khẩu hình môi–lưỡi–hơi, cặp âm dễ nhầm, nối âm, ngữ điệu, ghi âm so sánh &amp; 338 audio chuẩn Mỹ.</div></a>
+    <a class="card mod" href="vocab.html"><div class="ic">🃏</div><h3>Từ vựng flashcard</h3><div class="small muted"><span id="vCnt">21 chủ đề · 420 từ & cụm từ</span>, cấp độ A2 → C1, hình minh họa, phiên âm IPA, audio từ và câu ví dụ. 4 chế độ: lật thẻ, danh sách, kiểm tra nghe, nói lại.</div></a>
+    <a class="card mod" href="grammar.html"><div class="ic">📐</div><h3>Ngữ pháp giao tiếp</h3><div class="small muted">21 bài cơ bản, thông dụng nhất khi nói. Công thức, ví dụ có audio, lỗi người Việt hay mắc, bài tập, nhiệm vụ nói.</div></a>
+    <a class="card mod" href="listening.html"><div class="ic">🎧</div><h3>Nghe theo chủ đề</h3><div class="small muted"><span id="lCnt">24 hội thoại</span> đời sống, công việc, phỏng vấn. Script song ngữ, chế độ nghe chay, shadowing, lặp câu, câu hỏi, tải MP3.</div></a>
+    <a class="card mod" href="speaking.html"><div class="ic">🎙️</div><h3>Luyện nói phản xạ</h3><div class="small muted">Phương pháp + khung trả lời, phản xạ có hẹn giờ & ghi âm, shadowing có so sánh, phỏng vấn thử ghi âm cả buổi, 71 câu hỏi có câu mẫu.</div></a>
+    <a class="card mod" href="roadmap.html"><div class="ic">🗺️</div><h3>Lộ trình 17 tuần</h3><div class="small muted">4 giai đoạn, mỗi tuần có bài phát âm IPA, từ vựng, ngữ pháp, bài nghe, nhóm câu nói và thời lượng phỏng vấn thử. Có ô đánh dấu tiến độ.</div></a>
+    <div class="card"><div class="ic" style="font-size:2rem">📱</div><h3>Dùng trên điện thoại (PWA)</h3><div class="small muted" id="offTxt">Mở bằng <b>Chrome / Edge</b> (Android) hoặc <b>Safari</b> (iPhone). Khi hỏi quyền micro, chọn "Cho phép" để ghi âm.</div>
+      <div id="offBox" class="hide" style="margin-top:10px">
+        <div class="row" style="gap:6px">
+          <button class="btn pri sm" id="offPron">⬇️ Phát âm (~4 MB)</button>
+          <button class="btn sm" id="offCore">⬇️ Cơ bản (~36 MB)</button>
+          <button class="btn sm" id="offAll">⬇️ Tất cả (~173 MB)</button>
+        </div>
+        <div class="progress" style="margin-top:8px"><i id="offBar" style="width:0"></i></div><div class="tiny" id="offStat" style="margin-top:4px"></div>
+      <div class="tiny" style="margin-top:6px">Cài như app: <b>Android Chrome</b> ⋮ → "Thêm vào màn hình chính"; <b>iPhone Safari</b> nút Chia sẻ ⬆️ → "Thêm vào MH chính".</div></div></div>
+  </div>
+</div></main>
+<script src="assets/common.js"></script>
+<script src="data/roadmap.js"></script>
+<script src="data/vocab.js"></script>
+<script src="data/grammar.js"></script>
+<script src="data/listen.js"></script>
+<script src="data/listen2.js"></script>
+<script src="data/speak.js"></script>
+<script src="data/pronunciation.js"></script>
+<script src="data/audiolist.js"></script>
+<script>
+KIT.nav('home');
+const L2 = window.LISTEN2 || [], PR = (window.PRONUNCIATION && window.PRONUNCIATION.lessons) || [];
+vCnt.textContent = `${VOCAB.length} chủ đề · ${VOCAB.reduce((a,t)=>a+t.words.length,0)} từ & cụm từ`;
+lCnt.textContent = `${L2.length} bài dài theo chủ đề (3 cấp: ~4' / ~10' / ~20') + ${LISTEN.length} hội thoại ngắn`;
+const R = window.ROADMAP;
+const s = new Date(KIT.get('startDate', R.start) + 'T00:00:00'), end = new Date(R.end + 'T00:00:00');
+let cw = Math.floor((Date.now() - s) / 864e5 / 7) + 1; const before = cw < 1; cw = Math.max(1, Math.min(cw, R.weeks.length));
+const w = R.weeks[cw-1];
+wkTitle.textContent = `📌 Tuần ${cw}/${R.weeks.length}`;
+wkFocus.textContent = (before ? 'Sắp bắt đầu · ' : '') + R.phases[w.p-1].name + ' — ' + w.focus;
+const pN = Object.fromEntries(PR.map(p => [p.id, p.icon+' '+p.title]));
+const vN = Object.fromEntries(VOCAB.filter(t=>!t.v2).map(t => [t.id, t.icon+' '+t.vi])), v2N = Object.fromEntries(VOCAB.filter(t=>t.v2).map(t => [t.id, t.icon+' '+t.vi])), l2N = Object.fromEntries(L2.map(l => [l.id, l.vi])), gN = Object.fromEntries(GRAMMAR.map(g => [g.id, g.title])), lN = Object.fromEntries(LISTEN.map(l => [l.id, l.vi])), sN = Object.fromEntries(SPEAK.map(c => [c.id, c.vi]));
+today.innerHTML = [
+  ...(w.pron&&w.pron.length ? [`🗣️ Phát âm IPA: <a href="pronunciation.html">${w.pron.map(p=>pN[p]||p).join(', ')}</a>`] : []),
+  w.vocab.length ? `🃏 Từ vựng: <a href="vocab.html">${w.vocab.map(v=>vN[v]).join(', ')}</a>` : '🃏 Từ vựng: ôn tất cả thẻ "Cần ôn"',
+  w.grammar.length ? `📐 Ngữ pháp: <a href="grammar.html">${w.grammar.map(g=>gN[g]).join(', ')}</a>` : '📐 Ngữ pháp: ôn lại các bài đã học',
+  ...(w.vocab2&&w.vocab2.length ? [`📈 Từ mở rộng: <a href="vocab.html">${w.vocab2.map(v=>v2N[v]).join(', ')}</a>`] : []),
+  `🎧 Nghe: <a href="listening.html">${w.listen.map(l=>lN[l]).join(', ')}</a>`,
+  ...(w.listen2&&w.listen2.length ? [`🎧 Nghe dài: <a href="listening.html">${w.listen2.map(l=>l2N[l]).join(', ')}</a>`] : []),
+  ...(w.long ? [`🗣️ Nói dài 1 chủ đề: <b>${w.long} phút</b> liền`] : []),
+  `🎙️ Nói: <a href="speaking.html">${sN[w.speak]}</a>, ${w.talk} giây/câu · Thứ 7 phỏng vấn thử ${w.mock}'`,
+  `✅ ${w.task}`
+].map(x => `<li>${x}</li>`).join('');
+const pct = Math.max(0, Math.min(1, (Date.now()-s)/(end-s)));
+timeBar.style.width = (pct*100)+'%';
+timeTxt.textContent = `Đã đi ${Math.round(pct*100)}% chặng đường · còn ${Math.max(0, Math.ceil((end-Date.now())/864e5))} ngày đến 1/4/2027`;
+daily.innerHTML = R.daily.map(d => `<tr><td><b>${d[0]}</b></td><td><b>${d[1]}</b><div class="small muted">${d[2]}</div></td></tr>`).join('');
+s0.textContent = Object.values(KIT.get('pDone',{})).filter(Boolean).length + ' / ' + PR.length;
+const vs = KIT.get('vstate', {}); const total = VOCAB.reduce((a,t)=>a+t.words.length,0);
+s1.textContent = Object.values(vs).filter(x=>x==='k').length + ' / ' + total;
+s2.textContent = Object.values(KIT.get('gDone',{})).filter(Boolean).length + ' / ' + GRAMMAR.length;
+s3.textContent = Object.values(KIT.get('lDone',{})).filter(Boolean).length + ' / ' + (LISTEN.length + L2.length);
+const mh = KIT.get('mockHist', []); s4.textContent = mh.length + (mh.length ? ` · ${Math.round(mh.reduce((a,m)=>a+m.s,0)/60)}'` : '');
+if (/^https?:/.test(location.protocol) && 'caches' in window) {
+  offBox.classList.remove('hide');
+  const btns = [offPron, offCore, offAll];
+  const upd = (d,n,label) => { offBar.style.width = (100*d/Math.max(1,n))+'%'; offStat.textContent = d>=n ? `✔ Đã lưu xong ${label||''} (${n} file), học offline mượt mà.` : `Đang tải ${label||''}: ${d}/${n} file...`; };
+  caches.open('ek-audio').then(c => c.keys()).then(k => { if (k.length) { offBar.style.width = Math.min(100, 100*k.length/AUDIO_LIST.length)+'%'; offStat.textContent = `Đã lưu sẵn ${k.length}/${AUDIO_LIST.length} file audio trên máy này.`; } });
+  const runDl = async (list, label) => {
+    btns.forEach(b => b.disabled = true);
+    try { await KIT.cacheAllAudio(list, (d,n) => upd(d,n,label)); } catch(e) { offStat.textContent = e.message; }
+    btns.forEach(b => b.disabled = false);
+  };
+  offPron.onclick = () => runDl(AUDIO_LIST.filter(p => p.startsWith('audio/p/')), 'Phát âm');
+  offCore.onclick = () => runDl(AUDIO_LIST.filter(p => /^audio\/(p|g|l|s|v)\//.test(p)), 'Cơ bản');
+  offAll.onclick = () => runDl(AUDIO_LIST, 'Tất cả');
+}
+</script>
+</body></html>

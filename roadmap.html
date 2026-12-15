@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lộ trình 4 tháng</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f6f5c"><link rel="apple-touch-icon" href="assets/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+.wk{border-left:4px solid var(--line)}
+.wk.now{border-left-color:var(--accent);box-shadow:0 0 0 2px var(--accent-2)}
+.wk.past{opacity:.75}
+.wk h3{margin:0}
+.items{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px 16px;margin-top:10px}
+.items label{display:flex;gap:8px;align-items:flex-start;font-size:.92rem}
+.items input{margin-top:4px}
+.ph{margin:26px 0 10px}
+</style></head>
+<body>
+<main><div class="wrap">
+  <h1>🗺️ Lộ trình 17 tuần (1/12/2026 → 1/4/2027)</h1>
+  <p class="muted">Mỗi ngày 60 phút học tập trung + nghe thụ động khi rảnh. Đánh dấu ✓ từng việc khi làm xong, tiến độ được lưu trên máy này.</p>
+  <div class="grid g2">
+    <div class="card"><h2>⏱️ Lịch 60 phút mỗi ngày</h2><table id="daily"></table></div>
+    <div class="card"><h2>📅 Lịch trong tuần</h2><table id="weekly"></table>
+      <div class="callout warn small" style="margin-top:12px"><b>Nói thật về mục tiêu:</b> từ IELTS 5.0 đến nói trôi chảy hàng giờ trong 4 tháng là mục tiêu tham vọng. 60 phút/ngày là mức tối thiểu. Để kịp, hãy thêm <b>30–60 phút nghe thụ động</b> mỗi ngày (đi đường, nấu ăn) và từ tháng thứ 2, <b>nói với người thật 1–2 lần/tuần</b>.</div>
+      <div class="row small" style="margin-top:12px">Ngày bắt đầu: <input type="date" id="startDate"> <span class="muted">(đổi nếu bạn bắt đầu muộn hơn)</span></div></div>
+  </div>
+  <div id="weeks"></div>
+  <div class="card" style="margin-top:24px"><h2>📦 Tài liệu bổ sung miễn phí (khi cần thêm nguồn nghe)</h2>
+    <ul>
+      <li><b>BBC Learning English</b> — chuyên mục <i>6 Minute English</i> và <i>English at Work</i>: bài nghe ngắn, có transcript, rất hợp trình độ B1.</li>
+      <li><b>VOA Learning English</b> — tin tức đọc chậm, có transcript.</li>
+      <li><b>YouGlish</b> (youglish.com) — gõ một từ/cụm, xem người bản xứ phát âm trong hàng nghìn video thật.</li>
+      <li><b>Claude ở chế độ giọng nói (voice mode)</b> trên điện thoại — luyện hội thoại tự do, nhờ đóng vai nhà tuyển dụng.</li>
+      <li><b>Gia sư online</b> (italki, Cambly, Preply...) — từ tuần 9 trở đi, 1–2 buổi/tuần để có áp lực nói với người thật.</li>
+    </ul></div>
+</div></main>
+<script src="assets/common.js"></script>
+<script src="data/roadmap.js"></script>
+<script src="data/vocab.js"></script>
+<script src="data/grammar.js"></script>
+<script src="data/listen.js"></script>
+<script src="data/listen2.js"></script>
+<script src="data/speak.js"></script>
+<script src="data/pronunciation.js"></script>
+<script>
+KIT.nav('road');
+const R = window.ROADMAP;
+const pName = Object.fromEntries(((window.PRONUNCIATION&&window.PRONUNCIATION.lessons)||[]).map(p => [p.id, p.icon + ' ' + p.title]));
+const vName = Object.fromEntries(VOCAB.map(t => [t.id, t.icon + ' ' + t.vi]));
+const gName = Object.fromEntries(GRAMMAR.map(g => [g.id, g.title]));
+const lName = Object.fromEntries(LISTEN.map(l => [l.id, l.vi]));
+const v2Name = Object.fromEntries(VOCAB.filter(t => t.v2).map(t => [t.id, t.icon + ' ' + t.vi]));
+const v1Name = Object.fromEntries(VOCAB.filter(t => !t.v2).map(t => [t.id, t.icon + ' ' + t.vi]));
+const LV = {1:'Cơ bản',2:'Trung bình',3:'Nâng cao'};
+const l2Name = Object.fromEntries((window.LISTEN2||[]).map(l => [l.id, l.vi + ' (' + LV[l.level] + ', ' + Math.round(l.dur) + "')"]));
+const sName = Object.fromEntries(SPEAK.map(c => [c.id, c.vi]));
+daily.innerHTML = R.daily.map(d => `<tr><td><b>${d[0]}</b></td><td><b>${d[1]}</b><div class="small muted">${d[2]}</div></td></tr>`).join('');
+weekly.innerHTML = R.week.map(d => `<tr><td><b>${d[0]}</b></td><td class="small">${d[1]}</td></tr>`).join('');
+startDate.value = KIT.get('startDate', R.start);
+startDate.onchange = () => { KIT.set('startDate', startDate.value); draw(); };
+function curWeek(){ const s = new Date(KIT.get('startDate', R.start) + 'T00:00:00'); return Math.floor((Date.now() - s) / 864e5 / 7) + 1; }
+function draw(){
+  const cw = curWeek(), chk = KIT.get('roadChk', {});
+  let html = '';
+  R.weeks.forEach(w => {
+    const ph = R.phases[w.p-1];
+    if (w.w === 1 || R.weeks[w.w-2].p !== w.p) html += `<div class="ph"><h2 style="margin:0">${ph.name} <span class="chip">${ph.weeks}</span></h2><div class="muted">${ph.goal}</div></div>`;
+    const s = new Date(KIT.get('startDate', R.start) + 'T00:00:00'); s.setDate(s.getDate() + (w.w-1)*7); const e = new Date(s); e.setDate(e.getDate()+6);
+    const f = d => d.getDate() + '/' + (d.getMonth()+1);
+    const items = [
+      ...(w.pron||[]).map(p => ['p_'+p, `Phát âm IPA: <a href="pronunciation.html">${pName[p]||p}</a>`]),
+      ...w.vocab.map(v => ['v_'+v, `Từ vựng: <a href="vocab.html">${v1Name[v]||vName[v]}</a>`]),
+      ...(w.vocab2||[]).map(v => ['v2_'+v, `Từ vựng mở rộng: <a href="vocab.html">${v2Name[v]}</a>`]),
+      ...w.grammar.map(g => ['g_'+g, `Ngữ pháp: <a href="grammar.html">${gName[g]}</a>`]),
+      ...w.listen.map(l => ['l_'+l, `Nghe: <a href="listening.html">${lName[l]}</a>`]),
+      ...(w.listen2||[]).map(l => ['l2_'+l, `Nghe dài: <a href="listening.html">${l2Name[l]||l}</a>`]),
+      ...(w.long ? [['long_'+w.w, `Nói dài: chọn 1 chủ đề của tuần, nói liền <b>${w.long} phút</b> (ghi âm ở trang Luyện nói)`]] : []),
+      ['s_'+w.w, `Nói: nhóm <a href="speaking.html">${sName[w.speak]}</a>, trả lời ${w.talk} giây/câu`],
+      ['m_'+w.w, `Thứ 7: phỏng vấn thử ${w.mock} phút`],
+      ['t_'+w.w, `Nhiệm vụ: ${w.task}`]
+    ];
+    const done = items.filter(i => chk[w.w+'|'+i[0]]).length;
+    html += `<div class="card wk ${w.w===cw?'now':w.w<cw?'past':''}" style="margin-bottom:10px" id="w${w.w}">
+      <div class="row"><h3>Tuần ${w.w} · ${w.focus}</h3>${w.w===cw?'<span class="chip l1">TUẦN NÀY</span>':''}<span class="spacer"></span><span class="tiny">${f(s)} – ${f(e)} · ${done}/${items.length}</span></div>
+      <div class="items">${items.map(i => `<label><input type="checkbox" data-k="${w.w}|${i[0]}" ${chk[w.w+'|'+i[0]]?'checked':''}><span>${i[1]}</span></label>`).join('')}</div></div>`;
+  });
+  weeks.innerHTML = html;
+  const el = document.getElementById('w'+cw); if (el && !draw.did) { draw.did = 1; setTimeout(() => el.scrollIntoView({block:'center'}), 50); }
+}
+weeks.addEventListener('change', e => { const k = e.target.dataset.k; if (!k) return; const c = KIT.get('roadChk', {}); c[k] = e.target.checked; KIT.set('roadChk', c); draw(); });
+draw();
+</script>
+</body></html>
