@@ -1,4 +1,4 @@
-const V = 'ek-v3';
+const V = 'ek-v12';
 const CORE = [
   "./", "index.html", "pronunciation.html", "vocab.html", "grammar.html", "listening.html", "speaking.html", "roadmap.html",
   "manifest.webmanifest", "assets/style.css", "assets/common.js", "assets/icon-192.png", "assets/icon-512.png",

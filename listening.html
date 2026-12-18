@@ -31,8 +31,12 @@
   <div class="side">
     <aside class="card" style="padding:10px">
       <div class="row" style="padding:4px 6px 8px"><select id="flt" style="width:100%">
-        <option value="v2">⭐ Bài dài theo chủ đề (5' · 12' · 25')</option><option value="all">Tất cả bài</option><option value="daily">Đời sống</option><option value="work">Công việc</option><option value="interview">Phỏng vấn</option><option value="fluency">Bài nói</option>
-        <option value="1">Cấp 1 – Dễ</option><option value="2">Cấp 2 – Trung bình</option><option value="3">Cấp 3 – Khó</option></select></div>
+        <option value="v2">⭐ Tất cả bài nghe dài</option>
+        <option value="v2:1">🟢 Bài dài · Cơ bản (~5')</option>
+        <option value="v2:2">🔵 Bài dài · Trung bình (10–15')</option>
+        <option value="v2:3">🟠 Bài dài · Nâng cao (20–30')</option>
+        <option value="all">Tất cả bài (dài + ngắn)</option><option value="daily">Hội thoại ngắn · Đời sống</option><option value="work">Hội thoại ngắn · Công việc</option><option value="interview">Hội thoại ngắn · Phỏng vấn</option><option value="fluency">Hội thoại ngắn · Bài nói</option>
+        <option value="1">Hội thoại ngắn · Cấp 1</option><option value="2">Hội thoại ngắn · Cấp 2</option><option value="3">Hội thoại ngắn · Cấp 3</option></select></div>
       <div class="list" id="ll"></div>
     </aside>
     <section id="lv"></section>
@@ -45,16 +49,22 @@
 KIT.nav('listen');
 const L2 = window.LISTEN2 || [], L = window.LISTEN.concat(L2); const lvName = {1:'Cấp 1',2:'Cấp 2',3:'Cấp 3'}, lv2Name = {1:'Cơ bản',2:'Trung bình',3:'Nâng cao'};
 const lvl = x => x.v2 ? `${lv2Name[x.level]} · ${Math.round(x.dur)}'` : lvName[x.level];
-{ const tops = [...new Map(L2.map(x => [x.topic, x.ticon+' '+x.tvi])).entries()];
-  flt.querySelector('option[value=all]').insertAdjacentHTML('beforebegin', tops.map(([k,v]) => `<option value="t:${k}">&nbsp;&nbsp;${v} (3 bài)</option>`).join(''));
+{ const tCnt = {}; L2.forEach(x => tCnt[x.topic] = (tCnt[x.topic]||0) + 1);
+  const tops = [...new Map(L2.map(x => [x.topic, x.ticon+' '+x.tvi])).entries()];
+  const c1 = L2.filter(x=>x.level===1).length, c2 = L2.filter(x=>x.level===2).length, c3 = L2.filter(x=>x.level===3).length;
+  flt.querySelector('option[value="v2"]').textContent = `⭐ Tất cả bài nghe dài (${L2.length} bài)`;
+  flt.querySelector('option[value="v2:1"]').textContent = `🟢 Cơ bản ~5' (${c1} bài)`;
+  flt.querySelector('option[value="v2:2"]').textContent = `🔵 Trung bình 10–15' (${c2} bài)`;
+  flt.querySelector('option[value="v2:3"]').textContent = `🟠 Nâng cao 20–30' (${c3} bài)`;
+  flt.querySelector('option[value=all]').insertAdjacentHTML('beforebegin', tops.map(([k,v]) => `<option value="t:${k}">&nbsp;&nbsp;${v} (${tCnt[k]} bài)</option>`).join(''));
   flt.value = KIT.get('lFlt', L2.length ? 'v2' : 'all'); if (!flt.value) flt.value = 'all';
-  intro.textContent = `${L2.length} bài dài theo chủ đề (Cơ bản 5', Trung bình 10–15', Nâng cao 20–30') và ${window.LISTEN.length} hội thoại ngắn. Mỗi bài có script, câu hỏi và cụm từ hay. Bấm vào câu bất kỳ để nghe lại câu đó.`; }
+  intro.textContent = `${L2.length} bài dài theo chủ đề (${c1} Cơ bản ~5' · ${c2} Trung bình 10–15' · ${c3} Nâng cao 20–30') và ${window.LISTEN.length} hội thoại ngắn. Mỗi bài có script, câu hỏi và cụm từ hay. Bấm vào câu bất kỳ để nghe lại câu đó.`; }
 let li = Math.min(KIT.get('lIdx',0), L.length-1), playing = false, cur = -1, runId = 0;
 let disp = KIT.get('lDisp','show'), shadow = false, loop = false;
 function done(){ return KIT.get('lDone',{}); }
 function list(){
   const f = flt.value, d = done();
-  ll.innerHTML = L.map((x,i) => ({x,i})).filter(o => f==='all' || o.x.group===f || (!o.x.v2 && String(o.x.level)===f) || (f==='v2' && o.x.v2) || f==='t:'+o.x.topic).map(({x,i}) =>
+  ll.innerHTML = L.map((x,i) => ({x,i})).filter(o => f==='all' || o.x.group===f || (!o.x.v2 && String(o.x.level)===f) || (f==='v2' && o.x.v2) || (f.startsWith('v2:') && o.x.v2 && String(o.x.level)===f.slice(3)) || f==='t:'+o.x.topic).map(({x,i}) =>
     `<button class="${i===li?'on':''}" onclick="pick(${i})"><span class="em">${d[x.id]?'✅':'🎧'}</span><span>${x.vi}<br><span class="chip l${x.level}">${lvl(x)}</span></span></button>`).join('');
 }
 flt.onchange = () => { KIT.set('lFlt', flt.value); list(); };
@@ -67,7 +77,6 @@ function show(){
     <div class="row"><span class="chip l${d.level}">${lvl(d)}</span><span class="tiny">${d.lines.length} câu${d.v2?` · ${d.lines.reduce((a,l)=>a+l.en.split(" ").length,0)} từ`:""}</span></div>
     <h2 style="margin:6px 0 2px">${d.vi}</h2><div class="muted">${d.en}</div>
     ${d.sum?`<div class="callout small" style="margin-top:10px"><b>Tóm tắt:</b> ${KIT.esc(d.sum)}</div>`:""}
-    ${d.v2 && d.level>1?`<div class="tiny" style="margin-top:6px">Bài này không có dịch từng câu (để luyện nghe thật). Từ mới nằm trong phần "Cụm từ hay" và bộ từ vựng chủ đề.</div>`:""}
     <details style="margin-top:10px"><summary class="small" style="cursor:pointer;color:var(--accent)">📋 Cách học một bài nghe (15–20 phút)</summary>
       <ol class="small" style="margin:8px 0 0">
         <li><b>Nghe chay</b> 2 lần (chế độ "Ẩn hết"), trả lời câu hỏi bên dưới.</li>
